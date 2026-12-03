@@ -1,0 +1,85 @@
+name: Test and publish
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run build --if-present
+      - run: npm test
+      - run: npm pack --pack-destination "$RUNNER_TEMP"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/camera-microphone-kit-*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: npm-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Publish and verify the packed version
+        shell: bash
+        run: |
+          set -euo pipefail
+          archives=(camera-microphone-kit-*.tgz)
+          [[ ${#archives[@]} == 1 && -f "${archives[0]}" ]]
+          archive="./${archives[0]}"
+          version=$(tar -xOzf "$archive" package/package.json | jq -er '.version')
+          integrity="sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
+          endpoint="https://registry.npmjs.org/camera-microphone-kit/$version"
+          metadata="$RUNNER_TEMP/registry.json"
+
+          for attempt in {0..40}; do
+            status=$(curl -sS --retry 2 --max-time 20 -o "$metadata" -w '%{http_code}' \
+              "$endpoint?check=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt")
+            case "$status" in
+              200)
+                if [[ "$(jq -er '.dist.integrity' "$metadata")" != "$integrity" ]]; then
+                  echo "::error::Version $version already exists with a different tarball."
+                  exit 1
+                fi
+                echo "Verified camera-microphone-kit@$version."
+                exit 0 ;;
+              404)
+                if [[ "$attempt" == 0 ]]; then
+                  npm publish "$archive" --access public --ignore-scripts
+                fi ;;
+              *) echo "::error::npm registry returned HTTP $status."; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::Published version $version did not appear in the registry."
+          exit 1

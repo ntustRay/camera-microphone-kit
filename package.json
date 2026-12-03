@@ -1,0 +1,27 @@
+{
+  "name": "camera-microphone-kit",
+  "version": "0.1.0",
+  "description": "Open and release browser cameras, microphones, or both with native MediaStream constraints.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ntustRay/camera-microphone-kit.git"
+  },
+  "keywords": ["camera", "microphone", "getusermedia", "mediastream", "webrtc", "typescript"]
+}
