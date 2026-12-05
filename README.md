@@ -68,3 +68,7 @@ const stream = await openMicrophone({ echoCancellation: true }, devices);
 Importing the package does not access hardware. Call its capture functions from a secure browser context (HTTPS or localhost). Support detection checks API availability only. Each request still needs a suitable device, browser permission, and any permission delegated by an embedding page. Browser errors such as `NotAllowedError` and `NotFoundError` reach the caller unchanged. When the capture API is unavailable, the returned promise rejects with `NotSupportedError`.
 
 [MDN media capture and permission requirements](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia) · [MDN track cleanup](https://developer.mozilla.org/en-US/docs/Web/API/MediaStreamTrack/stop)
+
+## 開發導覽
+
+[專案架構與程式流程](agents/architecture/README.md) · [Agent 開發規則](AGENTS.md) · [專案待辦](TODO.md)

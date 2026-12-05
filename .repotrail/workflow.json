@@ -1,0 +1,60 @@
+{
+  "schema": "repotrail/workflow-v1",
+  "snapshotId": "ad070bc09ccf9577e6e93c0ec89578f0111f98c9dd1abac3359ec5326d2ff8da",
+  "partial": false,
+  "totals": {
+    "modules": 3,
+    "connections": 2,
+    "annotations": 1
+  },
+  "modules": [
+    {
+      "id": ".",
+      "label": "根目錄"
+    },
+    {
+      "id": ".github",
+      "label": ".github"
+    },
+    {
+      "id": "test",
+      "label": "test"
+    }
+  ],
+  "connections": [
+    {
+      "from": "test",
+      "to": ".",
+      "kind": "calls",
+      "count": 24,
+      "evidence": {
+        "path": "test/capture.test.js",
+        "line": 42
+      }
+    },
+    {
+      "from": "test",
+      "to": ".",
+      "kind": "imports",
+      "count": 6,
+      "evidence": {
+        "path": "test/capture.test.js",
+        "line": 4
+      }
+    }
+  ],
+  "annotations": [
+    {
+      "from": "test",
+      "to": ".",
+      "label": "驗證停止串流時每條 track 都被釋放",
+      "kind": "test",
+      "state": "current",
+      "reason": "verified",
+      "evidence": {
+        "path": "test/capture.test.js",
+        "line": 99
+      }
+    }
+  ]
+}
