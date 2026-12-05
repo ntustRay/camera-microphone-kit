@@ -1,0 +1,15 @@
+{
+  "publishWorkflow": true,
+  "annotations": [
+    {
+      "from": "test",
+      "to": ".",
+      "kind": "test",
+      "label": "驗證停止串流時每條 track 都被釋放",
+      "evidence": {
+        "path": "test/capture.test.js",
+        "fragment": "stopMediaStream({ getTracks: () => tracks });"
+      }
+    }
+  ]
+}

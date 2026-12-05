@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "library",
+  "entrypoints": [
+    {
+      "path": "index.js",
+      "purpose": "瀏覽器相機與麥克風擷取 API"
+    },
+    {
+      "path": "index.d.ts",
+      "purpose": "公開的 constraints、devices 與回傳型別"
+    },
+    {
+      "path": "test/capture.test.js",
+      "purpose": "驗證參數傳遞、錯誤與音軌釋放"
+    },
+    {
+      "path": "agents/architecture/README.md",
+      "purpose": "專案架構、主要流程與修改入口"
+    }
+  ],
+  "commands": {
+    "test": "npm test",
+    "pack": "npm pack --dry-run --ignore-scripts"
+  }
+}
