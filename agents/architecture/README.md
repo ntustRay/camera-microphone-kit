@@ -13,3 +13,7 @@
 3. 呼叫端取得 stream 後接到 video 或 recorder。結束時先用 `stopMediaStream(stream)` 逐一停止 tracks，再由元件移除 `video.srcObject`。可執行範例在 [README](../../README.md)。
 
 套件採原生 ESM，發佈範圍由 [package.json](../../package.json) 的 files 管理。`npm test` 使用替身即可執行；若變更預覽體驗，應另外用 HTTPS 或 localhost 的瀏覽器實際操作。
+
+## 可取消的預覽
+
+[雙語範例](../../examples/preview.html) 使用 `createMediaPreview` 管理一個專用 video。啟動新預覽時停止上一個請求，授權延遲時依 session 身分判斷是否仍可播放。取消與播放失敗均釋放 tracks，僅清除該 session 的 srcObject。[預覽測試](../../test/preview.test.js) 涵蓋這些競態及錯誤訊息。

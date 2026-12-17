@@ -6,6 +6,30 @@ Request a camera, a microphone, or both from the browser. Each call returns a na
 npm install camera-microphone-kit
 ```
 
+## Cancellable preview · 可取消的裝置預覽
+
+Serve [the English / 繁體中文 example](examples/preview.html) from the repository root on localhost or HTTPS. It requests only the selected inputs, keeps playback muted and stops on page exit. No recording or upload is involved.
+
+```js
+import { createMediaPreview, getMediaErrorMessage } from "camera-microphone-kit";
+
+const preview = createMediaPreview(document.querySelector("video"));
+const output = document.querySelector("output");
+document.querySelector("#start").onclick = async () => {
+  try {
+    await preview.start(); // Camera only. Pass { audio: true } for microphone only.
+  } catch (error) {
+    if (error.name !== "AbortError") output.textContent = getMediaErrorMessage(error, "zh-TW");
+  }
+};
+document.querySelector("#stop").onclick = preview.stop;
+window.addEventListener("pagehide", preview.stop);
+```
+
+Use one controller per dedicated video element. Pass optional devices as the second argument to `createMediaPreview`. Each `start(constraints?)` replaces the previous session. Call `stop()` when the component unmounts, even during permission prompts. It rejects a pending start with `AbortError` and releases late streams. The browser may keep its permission prompt open. Playback failure also releases tracks. Error messages support English (fallback) and Traditional Chinese.
+
+請在使用者操作後才呼叫 `start()`。預設只開相機，若要同時使用麥克風，請傳入 `{ video: true, audio: true }`。離開畫面或元件卸載時呼叫 `stop()`。即使授權視窗仍開著，稍後取得的串流也會立即停止。畫面靜音只會關閉播放聲音，停止麥克風仍需呼叫 `stop()`。
+
 ## Camera preview
 
 Call `openCamera` when the user starts the preview. Keep the returned stream so you can release the camera when the preview closes.
