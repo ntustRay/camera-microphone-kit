@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera Microphone Kit</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; color: #162524; background: #f6f6f1; font: 1rem/1.5 system-ui, sans-serif }
+  main { width: min(100%, 640px); padding: 24px; margin: 4vh auto }
+  header, footer, label { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+  header { justify-content:space-between }
+  h1 { font-size:clamp(1.4rem, 5vw, 2rem); margin: 0 }
+  label { margin: 1.3rem 0 }
+  button, select { min-height:44px; padding:8px 14px; font:inherit; color:inherit; border:1px solid #657774; border-radius:8px; background:white }
+  button { cursor:pointer; flex:1; font-weight:650 }
+  button:disabled { opacity:.5; cursor:default }
+  #start { background:#075951; color:white; border-color:#075951 }
+  video:not([hidden]) { width:100%; display:block; aspect-ratio:16/9; background:#122321; border-radius:12px }
+  output { display:block; margin:16px 0; font-weight:600 }
+  p { color:#435856 }
+</style>
+<main>
+  <header>
+    <h1 id="title"></h1>
+    <select id="language" aria-label="Language / 語言">
+      <option value="en">English</option>
+      <option value="zh-TW">繁體中文</option>
+    </select>
+  </header>
+  <label><span id="source"></span>
+    <select id="mode">
+      <option value="camera"></option>
+      <option value="mic"></option>
+      <option value="both"></option>
+    </select>
+  </label>
+  <video muted playsinline aria-labelledby="title"></video>
+  <output aria-live="polite"></output>
+  <footer>
+    <button id="start"></button>
+    <button id="stop" disabled></button>
+  </footer>
+  <p id="notice"></p>
+</main>
+<script type="module">
+  import { createMediaPreview, getMediaErrorMessage } from "../index.js";
+
+  const copy = {
+    en: {
+      title: "Device preview", source: "Input", camera: "Camera", mic: "Microphone", both: "Camera + microphone",
+      start: "Start", stop: "Stop", idle: "Devices off", pending: "Waiting for permission…",
+      active: "Live · Playback muted", audio: "Microphone on · Playback muted",
+      notice: "Preview stays on this device. This example never records or uploads media.",
+    },
+    "zh-TW": {
+      title: "裝置預覽", source: "輸入來源", camera: "相機", mic: "麥克風", both: "相機和麥克風",
+      start: "開始預覽", stop: "停止", idle: "裝置已關閉", pending: "等待瀏覽器授權…",
+      active: "預覽中 · 靜音播放", audio: "麥克風使用中 · 靜音播放",
+      notice: "預覽僅在此裝置上進行。此範例不會錄製或上傳影音。",
+    },
+  };
+  const video = document.querySelector("video");
+  const preview = createMediaPreview(video);
+  const language = document.querySelector("#language");
+  const mode = document.querySelector("#mode");
+  const start = document.querySelector("#start");
+  const stop = document.querySelector("#stop");
+  let state = "idle";
+  let lastError;
+  let generation = 0;
+
+  function render() {
+    const locale = language.value;
+    const text = copy[locale];
+    document.documentElement.lang = locale;
+    for (const key of ["title", "source", "start", "stop", "notice"]) {
+      document.getElementById(key).textContent = text[key];
+    }
+    for (const option of mode.options) option.textContent = text[option.value];
+    document.querySelector("output").textContent =
+      state === "error" ? getMediaErrorMessage(lastError, locale) : text[state];
+    const busy = state !== "idle" && state !== "error";
+    mode.disabled = start.disabled = busy;
+    stop.disabled = !busy;
+    video.hidden = mode.value === "mic";
+  }
+
+  function close() {
+    generation++;
+    preview.stop();
+    state = "idle";
+    lastError = undefined;
+    render();
+  }
+
+  start.addEventListener("click", async () => {
+    const request = ++generation;
+    state = "pending";
+    render();
+    try {
+      const stream = await preview.start({ video: mode.value !== "mic", audio: mode.value !== "camera" });
+      if (request !== generation) return;
+      for (const track of stream.getTracks()) {
+        track.addEventListener("ended", () => { if (request === generation) close(); }, { once: true });
+      }
+      state = mode.value === "mic" ? "audio" : "active";
+      if (!stream.active) close();
+    } catch (error) {
+      if (request !== generation) return;
+      state = "error";
+      lastError = error;
+    }
+    render();
+  });
+  stop.addEventListener("click", close);
+  window.addEventListener("pagehide", close);
+  language.addEventListener("change", render);
+  mode.addEventListener("change", render);
+  if (/^zh/i.test(navigator.language)) language.value = "zh-TW";
+  render();
+</script>
+</html>

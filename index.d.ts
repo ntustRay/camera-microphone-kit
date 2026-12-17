@@ -9,3 +9,10 @@ export function openCameraAndMicrophone(options?: {
   audio?: true | MediaTrackConstraints;
 }, devices?: CaptureDevices): Promise<MediaStream>;
 export function stopMediaStream(stream: MediaStream): void;
+
+/** Use a dedicated video element. Stop on teardown, even while permission is pending. */
+export function createMediaPreview(video: HTMLVideoElement, devices?: CaptureDevices): {
+  start(constraints?: MediaStreamConstraints): Promise<MediaStream>;
+  stop(): void;
+};
+export function getMediaErrorMessage(error: unknown, locale?: string): string;
